@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AzureWatch — Stop Getting Surprised by Azure Bills</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f4f5f7;
+    --bg2: #ffffff;
+    --bg3: #eceef1;
+    --border: #e2e5ea;
+    --border2: #c8cdd6;
+    --azure: #0078d4;
+    --azure-dark: #005fa3;
+    --azure-light: #e8f3fc;
+    --azure-mid: #b3d6f5;
+    --red: #d93025;
+    --red-bg: #fef0ee;
+    --red-border: #f8c4be;
+    --orange: #c8590a;
+    --orange-bg: #fff4ec;
+    --green: #1a7f4b;
+    --green-bg: #eaf7f0;
+    --text: #111827;
+    --text2: #4b5563;
+    --text3: #9ca3af;
+    --sans: 'Plus Jakarta Sans', sans-serif;
+    --body: 'Inter', sans-serif;
+    --radius: 12px;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.07), 0 1px 4px rgba(0,0,0,0.04);
+    --shadow-lg: 0 12px 40px rgba(0,0,0,0.09), 0 2px 8px rgba(0,0,0,0.05);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--body);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Subtle dot grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: radial-gradient(circle, #c8cdd6 1px, transparent 1px);
+    background-size: 32px 32px;
+    opacity: 0.4;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Nav */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 48px;
+    height: 64px;
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--sans);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    text-decoration: none;
+    letter-spacing: -0.3px;
+  }
+
+  .logo-icon {
+    width: 30px;
+    height: 30px;
+    background: var(--azure);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    box-shadow: 0 2px 8px rgba(0,120,212,0.3);
+  }
+
+  .nav-badge {
+    font-family: var(--body);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--azure);
+    background: var(--azure-light);
+    border: 1px solid var(--azure-mid);
+    padding: 5px 12px;
+    border-radius: 20px;
+  }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 120px 24px 80px;
+  }
+
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--body);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--azure);
+    background: var(--azure-light);
+    border: 1px solid var(--azure-mid);
+    padding: 6px 14px;
+    border-radius: 20px;
+    margin-bottom: 32px;
+    letter-spacing: 0.01em;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards 0.2s;
+  }
+
+  .hero h1 {
+    font-family: var(--sans);
+    font-size: clamp(40px, 6vw, 72px);
+    font-weight: 700;
+    line-height: 1.08;
+    color: var(--text);
+    max-width: 820px;
+    margin-bottom: 8px;
+    letter-spacing: -1.5px;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards 0.35s;
+  }
+
+  .hero h1 span {
+    color: var(--azure);
+  }
+
+  .hero-sub {
+    font-size: 18px;
+    color: var(--text2);
+    max-width: 500px;
+    line-height: 1.7;
+    margin: 24px auto 48px;
+    font-weight: 400;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards 0.5s;
+  }
+
+  /* Waitlist form */
+  .waitlist {
+    display: flex;
+    gap: 10px;
+    max-width: 480px;
+    width: 100%;
+    margin: 0 auto;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards 0.65s;
+  }
+
+  .waitlist input {
+    flex: 1;
+    background: var(--bg2);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 16px;
+    font-family: var(--body);
+    font-size: 14px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .waitlist input::placeholder { color: var(--text3); }
+  .waitlist input:focus {
+    border-color: var(--azure);
+    box-shadow: 0 0 0 3px rgba(0,120,212,0.12);
+  }
+
+  .btn-primary {
+    background: var(--azure);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 13px 22px;
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+    box-shadow: 0 2px 8px rgba(0,120,212,0.3);
+    letter-spacing: -0.1px;
+  }
+
+  .btn-primary:hover {
+    background: var(--azure-dark);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(0,120,212,0.35);
+  }
+  .btn-primary:active { transform: translateY(0); }
+
+  .waitlist-note {
+    font-size: 12px;
+    color: var(--text3);
+    margin-top: 14px;
+    font-family: var(--body);
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards 0.8s;
+  }
+
+  /* Hero glow */
+  .glow-orb {
+    position: absolute;
+    width: 700px;
+    height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(0,120,212,0.07) 0%, transparent 70%);
+    top: 40%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  /* Proof strip */
+  .proof-strip {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 40px;
+    background: var(--bg2);
+    flex-wrap: wrap;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .proof-item {
+    font-family: var(--body);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text2);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .proof-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 0 3px var(--green-bg);
+    animation: pulse 2.5s ease infinite;
+  }
+
+  /* Sections */
+  .section {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 96px 48px;
+  }
+
+  .section-label {
+    display: inline-block;
+    font-family: var(--body);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--azure);
+    background: var(--azure-light);
+    border: 1px solid var(--azure-mid);
+    padding: 4px 12px;
+    border-radius: 20px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .section h2 {
+    font-family: var(--sans);
+    font-size: clamp(28px, 4vw, 46px);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.8px;
+    margin-bottom: 16px;
+    color: var(--text);
+  }
+
+  .section h2 span { color: var(--azure); }
+
+  .section-body {
+    font-size: 16px;
+    color: var(--text2);
+    line-height: 1.75;
+    max-width: 560px;
+    font-weight: 400;
+  }
+
+  /* Pain cards */
+  .pain-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin-top: 52px;
+  }
+
+  .pain-card {
+    background: var(--bg2);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+    transition: box-shadow 0.2s, transform 0.2s;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .pain-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+
+  .pain-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--red), #f8a097);
+    border-radius: 3px 3px 0 0;
+  }
+
+  .pain-card .amount {
+    font-family: var(--sans);
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--red);
+    margin-bottom: 12px;
+    letter-spacing: -1px;
+  }
+
+  .pain-card h3 {
+    font-family: var(--sans);
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+
+  .pain-card p {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.65;
+  }
+
+  /* Features */
+  .features-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 56px;
+    margin-top: 60px;
+    align-items: center;
+  }
+
+  .feature-list {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .feature-item {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
+
+  .feature-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: var(--azure-light);
+    border: 1.5px solid var(--azure-mid);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .feature-item h3 {
+    font-family: var(--sans);
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 5px;
+    color: var(--text);
+    letter-spacing: -0.2px;
+  }
+
+  .feature-item p {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.65;
+  }
+
+  /* Mock dashboard */
+  .mock-dashboard {
+    background: var(--bg2);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .mock-header {
+    background: var(--bg3);
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .mock-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+  .mock-body { padding: 20px; }
+
+  .mock-title {
+    font-family: var(--body);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text3);
+    margin-bottom: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .sub-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 14px;
+    border-radius: 8px;
+    margin-bottom: 7px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    transition: box-shadow 0.15s;
+  }
+
+  .sub-row:hover { box-shadow: var(--shadow-sm); }
+
+  .sub-name {
+    font-family: var(--body);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text2);
+  }
+
+  .sub-amount {
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .sub-amount.normal { color: var(--text); }
+  .sub-amount.warning { color: var(--orange); }
+  .sub-amount.alert { color: var(--red); }
+
+  .spike-badge {
+    font-family: var(--body);
+    font-size: 10px;
+    font-weight: 600;
+    background: var(--red-bg);
+    color: var(--red);
+    border: 1px solid var(--red-border);
+    padding: 2px 7px;
+    border-radius: 20px;
+    margin-left: 7px;
+  }
+
+  .spike-badge.warn {
+    background: var(--orange-bg);
+    color: var(--orange);
+    border-color: #f5c89a;
+  }
+
+  .mock-total {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .mock-total span:first-child {
+    font-family: var(--body);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .mock-total span:last-child {
+    font-family: var(--sans);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.5px;
+  }
+
+  .alert-box {
+    margin-top: 10px;
+    padding: 11px 14px;
+    background: var(--red-bg);
+    border: 1px solid var(--red-border);
+    border-radius: 8px;
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+  }
+
+  .alert-box span {
+    font-family: var(--body);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--red);
+    line-height: 1.5;
+  }
+
+  /* Pricing */
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+    margin-top: 52px;
+    max-width: 780px;
+  }
+
+  .price-card {
+    background: var(--bg2);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    position: relative;
+    transition: box-shadow 0.2s, transform 0.2s;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .price-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+
+  .price-card.featured {
+    border-color: var(--azure);
+    box-shadow: 0 0 0 1px var(--azure), var(--shadow-md);
+  }
+
+  .price-card.featured::before {
+    content: 'Most Popular';
+    position: absolute;
+    top: -13px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--body);
+    font-size: 11px;
+    font-weight: 600;
+    color: #fff;
+    background: var(--azure);
+    padding: 4px 14px;
+    border-radius: 20px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(0,120,212,0.3);
+  }
+
+  .price-tier {
+    font-family: var(--body);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 14px;
+  }
+
+  .price-amount {
+    font-family: var(--sans);
+    font-size: 52px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 4px;
+    letter-spacing: -2px;
+  }
+
+  .price-amount sup {
+    font-family: var(--sans);
+    font-size: 22px;
+    font-weight: 600;
+    vertical-align: super;
+    color: var(--text2);
+    letter-spacing: 0;
+  }
+
+  .price-period {
+    font-size: 13px;
+    color: var(--text3);
+    margin-bottom: 28px;
+    font-family: var(--body);
+    font-weight: 400;
+  }
+
+  .price-features {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    margin-bottom: 28px;
+  }
+
+  .price-features li {
+    font-size: 13px;
+    color: var(--text2);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--body);
+  }
+
+  .price-features li::before {
+    content: '✓';
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--green-bg);
+    color: var(--green);
+    font-size: 10px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .btn-outline {
+    width: 100%;
+    background: transparent;
+    color: var(--text);
+    border: 1.5px solid var(--border2);
+    border-radius: 10px;
+    padding: 12px;
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s, color 0.2s;
+    letter-spacing: -0.1px;
+  }
+
+  .btn-outline:hover {
+    border-color: var(--azure);
+    background: var(--azure-light);
+    color: var(--azure);
+  }
+
+  .btn-full {
+    width: 100%;
+    background: var(--azure);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 12px;
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, box-shadow 0.2s;
+    box-shadow: 0 2px 8px rgba(0,120,212,0.28);
+    letter-spacing: -0.1px;
+  }
+
+  .btn-full:hover {
+    background: var(--azure-dark);
+    box-shadow: 0 4px 14px rgba(0,120,212,0.35);
+  }
+
+  /* CTA section */
+  .cta-section {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 100px 48px;
+    border-top: 1px solid var(--border);
+    background: var(--bg2);
+  }
+
+  .cta-section h2 {
+    font-family: var(--sans);
+    font-size: clamp(30px, 4vw, 50px);
+    font-weight: 700;
+    letter-spacing: -1px;
+    margin-bottom: 14px;
+    color: var(--text);
+  }
+
+  .cta-section h2 span { color: var(--azure); }
+
+  .cta-section p {
+    color: var(--text2);
+    font-size: 16px;
+    margin-bottom: 40px;
+    font-weight: 400;
+  }
+
+  /* Footer */
+  footer {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid var(--border);
+    padding: 28px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg2);
+  }
+
+  footer p {
+    font-family: var(--body);
+    font-size: 12px;
+    color: var(--text3);
+  }
+
+  /* Success state */
+  .success-msg {
+    display: none;
+    font-family: var(--body);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--green);
+    text-align: center;
+    padding: 16px 20px;
+    background: var(--green-bg);
+    border: 1.5px solid #a3dfc0;
+    border-radius: 10px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(0.85); }
+  }
+
+  /* Divider */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 0;
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    nav { padding: 0 20px; }
+    .section { padding: 64px 20px; }
+    .features-grid { grid-template-columns: 1fr; }
+    .waitlist { flex-direction: column; }
+    .proof-strip { gap: 18px; padding: 14px 20px; }
+    footer { flex-direction: column; gap: 10px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="logo">
+    <div class="logo-icon">⚡</div>
+    AzureWatch
+  </a>
+  <div class="nav-badge">Early Access — Waitlist Open</div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="glow-orb"></div>
+  <p class="hero-eyebrow">Azure Cost Monitoring for Indie Devs & Agencies</p>
+  <h1>Stop getting <span>surprised</span> by Azure bills</h1>
+  <p class="hero-sub">
+    One dashboard for all your Azure subscriptions. A daily digest in Slack or email. Instant alerts when anything spikes. Simple enough to actually use.
+  </p>
+
+  <div class="waitlist" id="waitlist-form">
+    <input type="email" id="email-input" placeholder="you@yourcompany.com" />
+    <button class="btn-primary" onclick="handleSignup()">Join Waitlist — $20/mo at launch</button>
+  </div>
+  <div class="success-msg" id="success-msg">
+    ✓ You're on the list. We'll reach out before launch for early feedback.
+  </div>
+  <p class="waitlist-note">No credit card. No spam. Just early access + input on the roadmap.</p>
+</section>
+
+<!-- PROOF STRIP -->
+<div class="proof-strip">
+  <div class="proof-item"><div class="proof-dot"></div> Built for Azure-first teams</div>
+  <div class="proof-item"><div class="proof-dot"></div> Multi-subscription support</div>
+  <div class="proof-item"><div class="proof-dot"></div> Slack + Email alerts</div>
+  <div class="proof-item"><div class="proof-dot"></div> No enterprise contracts</div>
+</div>
+
+<!-- PAIN SECTION -->
+<section class="section">
+  <p class="section-label">The Problem</p>
+  <h2>Azure Cost Management is <span>built for enterprises,</span> not for you</h2>
+  <p class="section-body">
+    If you're a solo dev or managing Azure for clients, you don't need a FinOps dashboard built for a team of 50. You need something you'll actually open every morning.
+  </p>
+
+  <div class="pain-grid">
+    <div class="pain-card">
+      <div class="amount">$340</div>
+      <h3>The surprise bill</h3>
+      <p>A misconfigured VM runs all month. You only notice when the invoice arrives. By then it's too late.</p>
+    </div>
+    <div class="pain-card">
+      <div class="amount">8 tabs</div>
+      <h3>The context-switching nightmare</h3>
+      <p>Managing 6 client subscriptions means logging into each one separately. Every. Single. Time.</p>
+    </div>
+    <div class="pain-card">
+      <div class="amount">3 hrs</div>
+      <h3>The alert setup tax</h3>
+      <p>Azure's budget alerts work, eventually — after navigating 4 menus and waiting for propagation delays.</p>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- FEATURES SECTION -->
+<section class="section">
+  <p class="section-label">The Solution</p>
+  <h2>Your Azure spend,<br><span>finally readable</span></h2>
+
+  <div class="features-grid">
+    <div class="feature-list">
+      <div class="feature-item">
+        <div class="feature-icon">📊</div>
+        <div>
+          <h3>All subscriptions in one view</h3>
+          <p>Connect as many Azure subscriptions as you need. See total spend, per-subscription breakdowns, and resource group details — all in one place.</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">☀️</div>
+        <div>
+          <h3>Daily spend digest</h3>
+          <p>Every morning, get a clean summary of yesterday's spend delivered to Slack or email. 30 seconds to know if anything's wrong.</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">🔔</div>
+        <div>
+          <h3>Spike alerts that actually fire</h3>
+          <p>Set a threshold per subscription or resource group. The moment spend jumps, you get notified — not 48 hours later.</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">📤</div>
+        <div>
+          <h3>Client-ready reports</h3>
+          <p>Generate a clean monthly cost summary for each client subscription. White-label PDF export coming in v2.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- MOCK DASHBOARD -->
+    <div class="mock-dashboard">
+      <div class="mock-header">
+        <div class="mock-dot" style="background:#ff5f57"></div>
+        <div class="mock-dot" style="background:#febc2e"></div>
+        <div class="mock-dot" style="background:#28c840"></div>
+        <span style="font-family:var(--body);font-size:11px;font-weight:500;color:var(--text3);margin-left:8px">AzureWatch — Today's Digest</span>
+      </div>
+      <div class="mock-body">
+        <div class="mock-title">Subscriptions — March spend to date</div>
+
+        <div class="sub-row">
+          <span class="sub-name">client-acme-prod</span>
+          <span class="sub-amount normal">$412.30</span>
+        </div>
+        <div class="sub-row">
+          <span class="sub-name">client-techco-dev</span>
+          <span class="sub-amount warning">$89.14 <span class="spike-badge warn">↑ 34%</span></span>
+        </div>
+        <div class="sub-row">
+          <span class="sub-name">internal-staging</span>
+          <span class="sub-amount alert">$203.88 <span class="spike-badge">⚠ SPIKE</span></span>
+        </div>
+        <div class="sub-row">
+          <span class="sub-name">client-retail-prod</span>
+          <span class="sub-amount normal">$156.40</span>
+        </div>
+
+        <div class="mock-total">
+          <span>Total this month</span>
+          <span>$861.72</span>
+        </div>
+
+        <div class="alert-box">
+          <span>⚠ internal-staging exceeded $180 threshold — AKS node pool scaled unexpectedly</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- PRICING -->
+<section class="section">
+  <p class="section-label">Pricing</p>
+  <h2>Simple pricing,<br><span>no surprises</span></h2>
+  <p class="section-body">Pay per subscription, not per seat. Scale as your client base grows.</p>
+
+  <div class="pricing-grid">
+    <div class="price-card">
+      <div class="price-tier">Solo Dev</div>
+      <div class="price-amount"><sup>$</sup>20</div>
+      <div class="price-period">/ month</div>
+      <ul class="price-features">
+        <li>Up to 3 subscriptions</li>
+        <li>Daily email digest</li>
+        <li>Spike alerts</li>
+        <li>30-day spend history</li>
+        <li>Email support</li>
+      </ul>
+      <button class="btn-outline" onclick="handleSignup()">Join Waitlist</button>
+    </div>
+
+    <div class="price-card featured">
+      <div class="price-tier">Agency</div>
+      <div class="price-amount"><sup>$</sup>49</div>
+      <div class="price-period">/ month</div>
+      <ul class="price-features">
+        <li>Up to 15 subscriptions</li>
+        <li>Slack + email digest</li>
+        <li>Per-resource-group alerts</li>
+        <li>90-day spend history</li>
+        <li>Monthly client reports</li>
+        <li>Priority support</li>
+      </ul>
+      <button class="btn-full" onclick="handleSignup()">Join Waitlist</button>
+    </div>
+  </div>
+</section>
+
+<!-- BOTTOM CTA -->
+<section class="cta-section">
+  <h2>Be first to know<br>when we <span>launch</span></h2>
+  <p>Early waitlist members get 3 months free and direct input on the roadmap.</p>
+
+  <div class="waitlist" style="margin: 0 auto;">
+    <input type="email" id="email-input-2" placeholder="you@yourcompany.com" />
+    <button class="btn-primary" onclick="handleSignup2()">Join the Waitlist</button>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 AzureWatch. Built by a dev who got one too many surprise Azure bills.</p>
+  <p>Not affiliated with Microsoft Azure.</p>
+</footer>
+
+<script>
+  const FORMSPREE_URL = 'https://formspree.io/f/xlgpjklr';
+
+  async function submitToFormspree(email) {
+    const response = await fetch(FORMSPREE_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ email, source: 'AzureWatch Landing Page' })
+    });
+    return response.ok;
+  }
+
+  async function handleSignup() {
+    const input = document.getElementById('email-input');
+    if (!input.value || !input.value.includes('@')) {
+      input.focus();
+      input.style.borderColor = 'var(--red)';
+      return;
+    }
+    const ok = await submitToFormspree(input.value);
+    if (ok) {
+      document.getElementById('waitlist-form').style.display = 'none';
+      document.getElementById('success-msg').style.display = 'block';
+    } else {
+      alert('Something went wrong. Please try again.');
+    }
+  }
+
+  async function handleSignup2() {
+    const input = document.getElementById('email-input-2');
+    if (!input.value || !input.value.includes('@')) {
+      input.focus();
+      return;
+    }
+    const ok = await submitToFormspree(input.value);
+    if (ok) {
+      input.value = '';
+      alert('✓ You\'re on the list! We\'ll be in touch before launch.');
+    } else {
+      alert('Something went wrong. Please try again.');
+    }
+  }
+
+  // Scroll animations
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(el => {
+      if (el.isIntersecting) {
+        el.target.style.opacity = '1';
+        el.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.pain-card, .feature-item, .price-card').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(24px)';
+    el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+    observer.observe(el);
+  });
+</script>
+
+</body>
+</html>
